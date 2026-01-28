@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DRIVER</title>
+</head>
+<style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap');
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+        /* Sidebar Styles */
+        .sidebar {
+            width: 250px;
+            background-color: #2b2d42;
+            color: #edf2f4;
+            padding: 25px;
+            border-radius: 20px;
+            margin-right: 20px;
+            box-shadow: 5px 0 15px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+        .sidebar h2 {
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+        }
+        .sidebar li {
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            font-size: 0.9rem;
+        }
+        
+        /* Main Content */
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+        .left-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 150px;
+        }
+        .school-logo-circle {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            margin-bottom: 10px;
+        }
+        .tracking-text {
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-align: center;
+            color: #333;
+        }
+        .center-section {
+            flex-grow: 1;
+            text-align: center;
+            margin-right: 150px;
+        }
+        .main-heading {
+            font-size: 3rem;
+            font-weight: 800;
+            margin: 0;
+            color: #2b2d42;
+        }
+        .sub-heading {
+            font-size: 1.5rem;
+            margin: 0;
+            color: #555;
+        }
+        
+        /* Map Box */
+        .map-box {
+            background-color: #fff;
+            border: 2px solid #2b2d42;
+            border-radius: 15px;
+            height: 350px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .ai-btn {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: linear-gradient(45deg, #11998e, #38ef7d);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            background: white;
+            border-collapse: collapse;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background-color: #2b2d42;
+            color: white;
+        }
+
+        /* Footer */
+        .footer-center {
+            margin-top: auto;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding: 20px 0;
+        }
+        .footer-center button {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 5px;
+            background-color: #2b2d42;
+            color: white;
+            cursor: pointer;
+        }
+
+        /* SOS Emergency Button */
+        .sos-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ff0000 0%, #cc0000 100%);
+            color: white;
+            border: 4px solid rgba(255,255,255,0.4);
+            font-weight: 900;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            z-index: 10000;
+            animation: pulse-sos 2s infinite;
+        }
+        @keyframes pulse-sos {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 0, 0, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 20px rgba(255, 0, 0, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 0, 0, 0); }
+        }
+        .profile-pic {
+            width: 100px;
+            height: 100px;
+            background-color: #edf2f4;
+            border-radius: 50%;
+            margin: 10px auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #2b2d42;
+            font-weight: bold;
+            text-align: center;
+            border: 4px solid rgba(255,255,255,0.1);
+        }
+    </style>
+<body>
+    <aside class="sidebar">
+        <h2>PROFILE</h2>
+        <p>Personal Information:</p>
+        <div class="profile-pic">
+            Profile<br>Image
+        </div>
+        <ul>
+            <li>Name: <span id="p-name">Driver Name</span></li>
+            <li>Age: <span id="p-age">35</span></li>
+            <li>Address: <span id="p-address">123 Street</span></li>
+            <li>Phone No: <span id="p-phone">123-456-7890</span></li>
+            <li>Email: <span id="p-email">driver@school.com</span></li>
+            <li>Gender: <span id="p-gender">Male</span></li>
+            <li>Experience: <span id="p-exp">10 Years</span></li>
+        </ul>
+        <div style="margin-top: 20px; text-align: center;">
+            <button style="background: transparent; border: 1px solid white; color: white; padding: 5px 10px; cursor: pointer;">EDIT PROFILE</button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+    <div class="header-container">
+        <div class="left-section">
+            <div class="school-logo-circle" id="driver-school-logo">School logo</div>
+            <div class="tracking-text">24 HOURS LIVE BUS TRACKING SYSTEM</div>
+        </div>
+        <div class="center-section">
+            <h1 class="main-heading">DRIVER</h1>
+            <h2 class="sub-heading">Bus No: <span id="h-bus-no">_____</span></h2>
+        </div>
+    </div>
+    
+    <div class="map-box">
+        <h3>AI - LATEST SHORTEST LIVE BUS ROUTE MAP</h3>
+        <div style="width: 90%; height: 60%; position: relative; border: 1px solid #ccc;">
+            <iframe width="100%" height="100%" frameborder="0" scrolling="no" marginheight="0" marginwidth="0" src="https://www.openstreetmap.org/export/embed.html?bbox=-0.1275,51.5072,-0.1275,51.5072&amp;layer=mapnik&amp;marker=51.5072,-0.1275" style="border: 0;"></iframe>
+            <button class="fullscreen-btn" style="position: absolute; top: 10px; right: 10px; z-index: 1000; padding: 5px 10px; background: white; border: 1px solid #ccc; cursor: pointer; font-weight: bold;">⛶ Full Screen</button>
+        </div>
+        <button class="ai-btn" onclick="alert('Calculating minimal distance...')">Show Minimal Distance (AI)</button>
+    </div>
+
+    <h3>EDIT BUS no:</h3>
+    <table>
+        <tr>
+            <th>Bus No</th>
+            <th>Route</th>
+            <th>Departure Timing</th>
+            <th>Arrival Timing</th>
+            <th>Action</th>
+        </tr>
+        <tr>
+            <td><input type="text" id="edit-bus-val" placeholder="Bus No" style="width: 100px; padding: 5px;"></td>
+            <td><input type="text" id="edit-route-val" placeholder="Route" style="width: 100px; padding: 5px;"></td>
+            <td><input type="time" id="edit-dep-val"></td>
+            <td><input type="time" id="edit-arr-val"></td>
+            <td><button onclick="updateBusDetails()" style="background-color: #2b2d42; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer;">Update</button></td>
+        </tr>
+    </table>
+    
+    <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.05);">
+        <h3>Live Student Tracking (Total vs In-Bus)</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Student Name</th>
+                    <th style="text-align: center;">
+                        <label><input type="checkbox" id="selectAll"> Select All</label>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Student Name 1</td>
+                    <td style="text-align: center;"><input type="checkbox" class="student-check"></td>
+                </tr>
+                <tr>
+                    <td>Student Name 2</td>
+                    <td style="text-align: center;"><input type="checkbox" class="student-check"></td>
+                </tr>
+                <tr>
+                    <td>Student Name 3</td>
+                    <td style="text-align: center;"><input type="checkbox" class="student-check"></td>
+                </tr>
+            </tbody>
+        </table>
+        <div style="text-align: right;">
+            <button style="background-color: #4CAF50; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">Submit</button>
+        </div>
+    </div>
+
+    <div class="footer-center">
+        <button>LOG OUT</button>
+        <button>HELP</button>
+        <button>PRIVACY</button>    
+    </div>
+    </main>
+
+    <!-- SOS Button -->
+    <button class="sos-btn" onclick="sendSOS()">SOS</button>
+
+    <script>
+        const selectAll = document.getElementById('selectAll');
+        const checks = document.querySelectorAll('.student-check');
+        
+        selectAll.addEventListener('change', (e) => {
+            const isChecked = e.target.checked;
+            checks.forEach(c => {
+                c.checked = isChecked;
+                c.disabled = isChecked;
+            });
+        });
+
+        function sendSOS() {
+            if(confirm("⚠️ EMERGENCY ALERT ⚠️\n\nAre you sure you want to send an SOS signal to Admin and Parents?")) {
+                alert("SOS ALERT SENT!\n\nAdmin and Parents have been notified of the emergency.");
+            }
+        }
+
+        function updateBusDetails() {
+            const busNo = document.getElementById('edit-bus-val').value;
+            if(busNo) {
+                document.getElementById('h-bus-no').innerText = busNo;
+                // Save to localStorage so Admin panel can see it
+                localStorage.setItem('updated_bus_no', busNo);
+                alert('Bus Number Updated to ' + busNo);
+            } else {
+                alert('Please enter a valid Bus Number');
+            }
+        }
+
+        // Check for saved bus number on load
+        const savedBus = localStorage.getItem('updated_bus_no');
+        if(savedBus) {
+            document.getElementById('h-bus-no').innerText = savedBus;
+            document.getElementById('edit-bus-val').value = savedBus;
+        }
+
+        // --- School Logo Logic ---
+        function applySchoolLogo() {
+            const logoUrl = localStorage.getItem('schoolLogo');
+            if (logoUrl) {
+                const logoElement = document.getElementById('driver-school-logo');
+                if (logoElement) {
+                    logoElement.style.backgroundImage = `url(${logoUrl})`;
+                    logoElement.style.backgroundSize = 'cover';
+                    logoElement.style.backgroundPosition = 'center';
+                    logoElement.textContent = ''; // Remove text
+                }
+            }
+        }
+        applySchoolLogo(); // Apply on load
+    </script>
+    <script src="data.js"></script>
+<script src="script.js"></script>
+    
+</body>
+</html>

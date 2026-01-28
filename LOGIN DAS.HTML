@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Child Tracker</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap');
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .logo-circle {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.8rem;
+            margin: 0 auto 20px;
+            box-shadow: 0 4px 15px rgba(255, 65, 108, 0.3);
+        }
+
+        h2 {
+            color: #2b2d42;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        p {
+            color: #8d99ae;
+            margin-top: 0;
+            margin-bottom: 30px;
+            font-size: 0.9rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2b2d42;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #edf2f4;
+            border-radius: 10px;
+            font-family: 'Poppins', sans-serif;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #2b2d42;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 15px;
+            background-color: #2b2d42;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(43, 45, 66, 0.3);
+        }
+
+        .links {
+            margin-top: 20px;
+            font-size: 0.85rem;
+        }
+        
+        .links a {
+            color: #ef233c;
+            text-decoration: none;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo-circle">SCHOOL<br>LOGO</div>
+        <h2>Welcome Back</h2>
+        <p>Please login to your account</p>
+
+        <form>
+            <div class="form-group">
+                <label for="role">Select User Role</label>
+                <select id="role">
+                    <option value="admin">Admin</option>
+                    <option value="driver">Driver</option>
+                    <option value="student">Student / Parent</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="username">User ID</label>
+                <input type="text" id="username" placeholder="Enter your ID">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Enter your password">
+            </div>
+
+            <button type="button" class="btn-login" onclick="handleLogin()">LOGIN</button>
+        </form>
+
+        <div class="links">
+            <a href="#">Forgot Password?</a>
+        </div>
+    </div>
+
+    <script>
+        function handleLogin() {
+            const role = document.getElementById('role').value;
+            // Redirect based on selected role
+            if(role === 'admin') {
+                window.location.href = 'Amin panl.html';
+            } else if (role === 'driver') {
+                window.location.href = 'BUS DRIVER.html';
+            } else if (role === 'student') {
+                window.location.href = 'parent side.html';
+            } else {
+                alert('Please select a valid role');
+            }
+        }
+    </script>
+    <script src="data.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

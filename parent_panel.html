@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parent side</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap');
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+        }
+        .dashboard {
+            display: flex;
+            min-height: 100vh;
+        }
+        /* Sidebar (Left Corner) */
+        .sidebar {
+            width: 250px;
+            background-color: #2b2d42;
+            color: #edf2f4;
+            padding: 25px;
+            flex-shrink: 0;
+            border-top-right-radius: 20px;
+            border-bottom-right-radius: 20px;
+            box-shadow: 5px 0 15px rgba(0,0,0,0.05);
+        }
+        .sidebar h2 {
+            font-size: 1.5rem;
+            border-bottom: 2px solid rgba(255,255,255,0.1);
+            padding-bottom: 15px;
+            margin-top: 0;
+            letter-spacing: 1px;
+        }
+        .sidebar ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        .sidebar li {
+            padding: 12px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .sidebar li:hover {
+            color: #ef233c;
+            padding-left: 10px;
+        }
+        .sidebar ul ul {
+            padding-left: 20px;
+            font-size: 0.9em;
+            color: #8d99ae;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex-grow: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header: Top Right Logos */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .search-box {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            width: 300px;
+            border-radius: 20px;
+            padding-left: 15px;
+            border: none;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .app-logo {
+            padding: 12px 25px;
+            font-weight: 800;
+            font-size: 1.4rem;
+            background: linear-gradient(45deg, #8e2de2, #4a00e0);
+            color: white;
+            text-transform: uppercase;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(74, 0, 224, 0.3);
+            letter-spacing: 1px;
+        }
+        .school-logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(255, 75, 43, 0.3);
+        }
+
+        /* Map Section (Center) */
+        .map-section {
+            background-color: #fff;
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: #aab7b8;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            border: 3px dashed #dce1e3;
+            position: relative; /* For fullscreen button positioning */
+        }
+
+        /* Details Grid */
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .card h2 {
+            margin-top: 0;
+            color: #2b2d42;
+            border-bottom: 2px solid #edf2f4;
+            padding-bottom: 10px;
+        }
+        .card ul {
+            padding-left: 20px;
+        }
+        .attendance-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        /* New Styles for Layout Updates */
+        .card-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        .image-upload-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-left: 10px;
+        }
+        .profile-placeholder {
+            width: 100px;
+            height: 100px;
+            background-color: #f8f9fa;
+            border: 2px dashed #dce1e3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 5px;
+            color: #aab7b8;
+            font-size: 0.8rem;
+            text-align: center;
+            border-radius: 10px;
+        }
+        .days-row {
+            display: flex;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+        .day-box {
+            min-width: 30px;
+            text-align: center;
+            margin-right: 5px;
+            border: 1px solid #edf2f4;
+            padding: 5px;
+            border-radius: 8px;
+            background-color: #fcfcfc;
+        }
+        .day-box span {
+            display: block;
+            font-size: 0.8rem;
+            margin-bottom: 5px;
+            color: #555;
+        }
+
+        /* Modal Styles */
+        .modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.5); }
+        .modal-content { background-color: #fefefe; margin: 10% auto; padding: 25px; border: 1px solid #888; width: 90%; max-width: 500px; border-radius: 15px; position: relative; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        .close { color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer; }
+        .close:hover { color: #000; }
+        
+        /* Form Styles in Modal */
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 600; color: #2b2d42; }
+        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
+        .modal-btn { padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; color: white; font-weight: bold; }
+        .btn-save { background-color: #2b2d42; width: 100%; }
+        .btn-add { background-color: #28a745; }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Left Sidebar -->
+        <aside class="sidebar">
+            <h2>PROFILE</h2>
+            <ul>
+                <li>NAME</li>
+                <li>
+                    <ul>
+                        <li>EDIT PROFILE</li>
+                        <li>CHANGE PASSWORD</li>
+                    </ul>
+                </li>
+            </ul>
+            <hr style="border-color: rgba(255,255,255,0.1);">
+            <ul>
+                <li>Edit: STUDENT DETAILS</li>
+                <li>School/College: INFO</li>
+                <li>Privacy</li>
+                <li>HELP</li>
+                <li>LOG OUT</li>
+            </ul>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header with Logos -->
+            <header class="header">
+                <input type="text" class="search-box" placeholder="Search bar...">
+                <div class="header-right">
+                    <div class="app-logo">Child tracker</div>
+                    <div class="school-logo" id="parent-school-logo">SCHOOL<br>LOGO</div>
+                </div>
+            </header>
+
+            <!-- Map Section -->
+            <div class="map-section">
+                <iframe width="100%" height="100%" frameborder="0" scrolling="no" marginheight="0" marginwidth="0" src="https://www.openstreetmap.org/export/embed.html?bbox=-0.1275,51.5072,-0.1275,51.5072&amp;layer=mapnik&amp;marker=51.5072,-0.1275" style="border: 0; border-radius: 15px;"></iframe>
+                <button class="fullscreen-btn" style="position: absolute; top: 10px; right: 10px; z-index: 1000; padding: 5px 10px; background: white; border: 1px solid #ccc; cursor: pointer; font-weight: bold; border-radius: 5px;">⛶ Full Screen</button>
+            </div>
+
+            <!-- Details Grid -->
+            <div class="details-grid">
+                <div class="card" id="student-card-template">
+                    <h2>STUDENT DETAILS</h2>
+                    <div class="card-content">
+                        <ul>
+                            <li>NAME: <span id="s-name"></span></li>
+                            <li>AGE: <span id="s-age"></span></li>
+                            <li>CLASS: <span id="s-class"></span></li>
+                            <li>IDNO: <span id="s-id"></span></li>
+                            <li>ROLL NO: <span id="s-roll"></span></li>
+                            <li>ADDRESS: <span id="s-address"></span></li>
+                            <li>CONTACT NO: <span id="s-contact"></span></li>
+                        </ul>
+                        <div class="image-upload-section">
+                            <div class="profile-placeholder">Student<br>Image</div>
+                            <input type="file" style="width: 90px; font-size: 0.8rem;">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>BUS driver</h2>
+                    <div class="card-content">
+                        <ul>
+                            <li>NAME: <span id="d-name"></span></li>
+                            <li>AGE: <span>40</span></li>
+                            <li>CONTACT NO: <span id="d-contact"></span></li>
+                            <li>LICENSE NO: <span id="d-license"></span></li>
+                            <li>BUS NO: <span id="d-bus"></span></li>
+                            <li>Male/Female: <span>Male</span></li>
+                        </ul>
+                        <div class="image-upload-section">
+                            <div class="profile-placeholder">Driver<br>Image</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Bus Details</h2>
+                    <ul>
+                        <li>BUS NO: <span id="b-no"></span></li>
+                        <li>ROUTE NO: <span id="b-route"></span></li>
+                        <li>STARTING POINT: <span id="b-start"></span></li>
+                        <li>ENDING POINT: <span id="b-end"></span></li>
+                        <li>TIMINGS: <span id="b-time"></span></li>
+                        <li>NUMBER OF STOPS: <span id="b-stops"></span></li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h2>Attendance tracker</h2>
+                    <div class="attendance-list">
+                        <details open>
+                            <summary>JANUARY</summary>
+                            <div class="days-row">
+                                <!-- Generating 30 days -->
+                                <div class="day-box"><span>1</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>2</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>3</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>4</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>5</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>6</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>7</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>8</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>9</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>10</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>11</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>12</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>13</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>14</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>15</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>16</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>17</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>18</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>19</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>20</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>21</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>22</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>23</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>24</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>25</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>26</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>27</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>28</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>29</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>30</span><input type="checkbox" disabled></div>
+                            </div>
+                        </details>
+                        <details open><summary>FEBRUARY</summary><div class="days-row">
+                                <!-- Generating 30 days -->
+                                <div class="day-box"><span>1</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>2</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>3</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>4</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>5</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>6</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>7</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>8</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>9</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>10</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>11</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>12</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>13</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>14</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>15</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>16</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>17</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>18</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>19</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>20</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>21</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>22</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>23</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>24</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>25</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>26</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>27</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>28</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>29</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>30</span><input type="checkbox" disabled></div>
+                            </div>
+                        </details></details>
+                        <details open><summary>MARCH</summary><div class="days-row">
+                                <!-- Generating 30 days -->
+                                <div class="day-box"><span>1</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>2</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>3</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>4</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>5</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>6</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>7</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>8</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>9</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>10</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>11</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>12</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>13</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>14</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>15</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>16</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>17</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>18</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>19</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>20</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>21</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>22</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>23</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>24</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>25</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>26</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>27</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>28</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>29</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>30</span><input type="checkbox" disabled></div>
+                            </div>
+                        </details></details>
+                        <details open><summary>APRIL</summary><div class="days-row">
+                                <!-- Generating 30 days -->
+                                <div class="day-box"><span>1</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>2</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>3</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>4</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>5</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>6</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>7</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>8</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>9</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>10</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>11</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>12</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>13</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>14</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>15</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>16</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>17</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>18</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>19</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>20</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>21</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>22</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>23</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>24</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>25</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>26</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>27</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>28</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>29</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>30</span><input type="checkbox" disabled></div>
+                            </div>
+                        </details></details>
+                        <details open><summary>MAY</summary><div class="days-row">
+                                <!-- Generating 30 days -->
+                                <div class="day-box"><span>1</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>2</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>3</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>4</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>5</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>6</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>7</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>8</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>9</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>10</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>11</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>12</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>13</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>14</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>15</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>16</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>17</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>18</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>19</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>20</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>21</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>22</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>23</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>24</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>25</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>26</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>27</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>28</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>29</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>30</span><input type="checkbox" disabled></div>
+                            </div>
+                        </details></details>
+                        <details open><summary>JUNE</summary><div class="days-row">
+                                <!-- Generating 30 days -->
+                                <div class="day-box"><span>1</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>2</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>3</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>4</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>5</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>6</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>7</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>8</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>9</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>10</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>11</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>12</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>13</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>14</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>15</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>16</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>17</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>18</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>19</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>20</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>21</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>22</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>23</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>24</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>25</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>26</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>27</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>28</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>29</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>30</span><input type="checkbox" disabled></div>
+                            </div>
+                        </details></details>
+                        <details open><summary>JULY</summary><div class="days-row">
+                                <!-- Generating 30 days -->
+                                <div class="day-box"><span>1</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>2</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>3</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>4</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>5</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>6</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>7</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>8</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>9</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>10</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>11</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>12</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>13</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>14</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>15</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>16</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>17</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>18</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>19</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>20</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>21</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>22</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>23</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>24</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>25</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>26</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>27</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>28</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>29</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>30</span><input type="checkbox" disabled></div>
+                            </div>
+                        </details></details>
+                        <details open><summary>AUGUST</summary><div class="days-row">
+                                <!-- Generating 30 days -->
+                                <div class="day-box"><span>1</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>2</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>3</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>4</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>5</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>6</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>7</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>8</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>9</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>10</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>11</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>12</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>13</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>14</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>15</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>16</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>17</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>18</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>19</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>20</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>21</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>22</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>23</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>24</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>25</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>26</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>27</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>28</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>29</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>30</span><input type="checkbox" disabled></div>
+                            </div>
+                        </details></details>
+                        <details open><summary>SEPTEMBER</summary><div class="days-row">
+                                <!-- Generating 30 days -->
+                                <div class="day-box"><span>1</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>2</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>3</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>4</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>5</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>6</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>7</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>8</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>9</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>10</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>11</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>12</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>13</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>14</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>15</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>16</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>17</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>18</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>19</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>20</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>21</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>22</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>23</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>24</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>25</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>26</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>27</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>28</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>29</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>30</span><input type="checkbox" disabled></div>
+                            </div>
+                        </details></details>
+                        <details open><summary>OCTOBER</summary><div class="days-row">
+                                <!-- Generating 30 days -->
+                                <div class="day-box"><span>1</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>2</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>3</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>4</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>5</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>6</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>7</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>8</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>9</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>10</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>11</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>12</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>13</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>14</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>15</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>16</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>17</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>18</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>19</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>20</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>21</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>22</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>23</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>24</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>25</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>26</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>27</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>28</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>29</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>30</span><input type="checkbox" disabled></div>
+                            </div>
+                        </details></details>
+                        <details open><summary>NOVEMBER</summary><div class="days-row">
+                                <!-- Generating 30 days -->
+                                <div class="day-box"><span>1</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>2</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>3</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>4</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>5</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>6</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>7</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>8</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>9</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>10</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>11</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>12</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>13</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>14</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>15</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>16</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>17</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>18</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>19</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>20</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>21</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>22</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>23</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>24</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>25</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>26</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>27</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>28</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>29</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>30</span><input type="checkbox" disabled></div>
+                            </div>
+                        </details></details>
+                        <details open><summary>DECEMBER</summary><div class="days-row">
+                                <!-- Generating 30 days -->
+                                <div class="day-box"><span>1</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>2</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>3</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>4</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>5</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>6</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>7</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>8</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>9</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>10</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>11</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>12</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>13</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>14</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>15</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>16</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>17</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>18</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>19</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>20</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>21</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>22</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>23</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>24</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>25</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>26</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>27</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>28</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>29</span><input type="checkbox" disabled></div>
+                                <div class="day-box"><span>30</span><input type="checkbox" disabled></div>
+                            </div>
+                        </details></details>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div id="editProfileModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('editProfileModal')">&times;</span>
+            <h2 style="margin-top: 0; color: #2b2d42;">Edit Student Details</h2>
+            <form id="editStudentForm">
+                <div class="form-group">
+                    <label>Select Child (if multiple)</label>
+                    <select id="edit-student-select" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ddd;">
+                        <option value="0">Student 1</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Name</label><input type="text" id="edit-name"></div>
+                <div class="form-group"><label>Age</label><input type="number" id="edit-age"></div>
+                <div class="form-group"><label>Class</label><input type="text" id="edit-class"></div>
+                <div class="form-group"><label>ID No</label><input type="text" id="edit-id"></div>
+                <div class="form-group"><label>Roll No</label><input type="text" id="edit-roll"></div>
+                <div class="form-group"><label>Address</label><input type="text" id="edit-address"></div>
+                <div class="form-group"><label>Contact</label><input type="text" id="edit-contact"></div>
+                
+                <div style="display: flex; justify-content: space-between; margin-top: 20px;">
+                    <button type="button" class="modal-btn btn-add" id="btnAddChild">Add New Child</button>
+                    <div>
+                        <button type="button" class="modal-btn btn-save" id="btnSaveProfile">Save Changes</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div id="changePasswordModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('changePasswordModal')">&times;</span>
+            <h2 style="margin-top: 0; color: #2b2d42;">Change Password</h2>
+            <form id="changePasswordForm">
+                <div class="form-group">
+                    <label>Current Password</label>
+                    <input type="password" id="current-password" placeholder="Enter current password">
+                </div>
+                <div class="form-group">
+                    <label>New Password</label>
+                    <input type="password" id="new-password" placeholder="Enter new password">
+                </div>
+                <div class="form-group">
+                    <label>Confirm New Password</label>
+                    <input type="password" id="confirm-password" placeholder="Confirm new password">
+                </div>
+                <button type="button" class="modal-btn btn-save" id="btnSavePassword" style="width: 100%;">Update Password</button>
+            </form>
+        </div>
+    </div>
+
+<script src="data.js"></script>
+<script src="script.js"></script>
+
+<script>
+    // --- School Logo Logic ---
+    function applySchoolLogo() {
+        const logoUrl = localStorage.getItem('schoolLogo');
+        if (logoUrl) {
+            const logoElement = document.getElementById('parent-school-logo');
+            if (logoElement) {
+                logoElement.style.backgroundImage = `url(${logoUrl})`;
+                logoElement.style.backgroundSize = 'cover';
+                logoElement.style.backgroundPosition = 'center';
+                logoElement.textContent = ''; // Remove text
+            }
+        }
+    }
+    applySchoolLogo();
+</script>
+</body>
+</html>

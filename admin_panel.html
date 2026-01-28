@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap');
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+        }
+        .dashboard {
+            display: flex;
+            min-height: 100vh;
+        }
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background-color: #2b2d42;
+            color: #edf2f4;
+            padding: 25px;
+            flex-shrink: 0;
+            box-shadow: 5px 0 15px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar h2 {
+            font-size: 1.5rem;
+            border-bottom: 2px solid rgba(255,255,255,0.1);
+            padding-bottom: 15px;
+            margin-top: 0;
+            letter-spacing: 1px;
+        }
+        .sidebar ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        .sidebar li {
+            padding: 12px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .sidebar li:hover {
+            color: #ef233c;
+            padding-left: 10px;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex-grow: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .search-box {
+            padding: 12px 20px;
+            border-radius: 25px;
+            border: none;
+            width: 300px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .admin-badge {
+            padding: 10px 20px;
+            background: #2b2d42;
+            color: white;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        .school-logo {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        /* Map Section */
+        .map-section {
+            background-color: #fff;
+            height: 350px;
+            border-radius: 20px;
+            margin-bottom: 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+        .map-placeholder {
+            width: 100%;
+            height: 100%;
+            background: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #adb5bd;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        /* Tables */
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #2b2d42;
+            margin-bottom: 15px;
+            margin-top: 10px;
+        }
+        .data-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            color: #2b2d42;
+            font-weight: 800;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        .status-active { background-color: #d4edda; color: #155724; }
+        .status-inactive { background-color: #f8d7da; color: #721c24; }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            background-color: #2b2d42; 
+            color: white;
+        }
+        
+        /* Modal Styles */
+        .modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.5); }
+        .modal-content { background-color: #fefefe; margin: 5% auto; padding: 25px; border: 1px solid #888; width: 90%; max-width: 900px; border-radius: 15px; position: relative; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        .close { color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer; }
+        .close:hover { color: #000; }
+        .modal-header { border-bottom: 1px solid #eee; margin-bottom: 20px; padding-bottom: 10px; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; background: #f8f9fa; padding: 15px; border-radius: 10px; }
+        .form-grid input, .form-grid select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; }
+        .action-btn { padding: 5px 10px; border: none; border-radius: 4px; cursor: pointer; color: white; margin-right: 5px; }
+        .btn-view { background-color: #17a2b8; }
+        .btn-delete { background-color: #dc3545; }
+        .profile-view { background: #f1f3f5; padding: 15px; border-radius: 8px; margin-top: 15px; display: none; }
+        .profile-view h3 { margin-top: 0; }
+        .profile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+        /* Report Styles */
+        .chart-box {
+            height: 150px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            border-bottom: 2px solid #ccc;
+            border-left: 2px solid #ccc;
+            padding: 10px;
+            margin-top: 20px;
+        }
+        .chart-bar { width: 40px; background: #2b2d42; transition: height 0.5s; position: relative; border-radius: 5px 5px 0 0; }
+        .chart-bar:hover { background: #ef233c; }
+        .chart-bar span { position: absolute; bottom: -25px; left: 50%; transform: translateX(-50%); font-size: 0.8rem; width: 100%; text-align: center; }
+        .report-card { background: #f8f9fa; padding: 15px; border-radius: 10px; margin-bottom: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .report-select { width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ddd; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <aside class="sidebar">
+            <h2>ADMIN PANEL</h2>
+            <ul>
+                <li>Dashboard Overview</li>
+                <li>Live Tracking</li>
+                <li id="btn-manage-drivers">Manage Drivers</li>
+                <li id="btn-manage-students">Manage Students</li>
+                <li id="btn-bus-reports">Bus Reports</li>
+                <li id="btn-reports">Reports</li>
+                <li>Settings</li>
+            </ul>
+            <div style="margin-top: auto; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
+                <ul>
+                    <li>Help & Support</li>
+                    <li>Log Out</li>
+                </ul>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="header">
+                <div>
+                    <h1 style="margin: 0; font-size: 1.8rem; color: #2b2d42;">Welcome, <span id="a-name">Admin</span></h1>
+                    <p style="margin: 0; color: #666; font-size: 0.9rem;">Child Tracker System Overview</p>
+                </div>
+                <input type="text" class="search-box" placeholder="Search drivers, students, buses...">
+                <div class="header-right">
+                    <div class="admin-badge">ADMIN</div>
+                    <div class="school-logo" id="admin-school-logo" onclick="document.getElementById('logo-upload').click();" style="cursor: pointer;" title="Click to change logo">SCHOOL<br>LOGO</div>
+                    <input type="file" id="logo-upload" accept="image/*" style="display: none;">
+                </div>
+            </header>
+
+            <div class="section-title">Live Fleet Tracking</div>
+            <div class="map-section">
+                <div class="map-placeholder">
+                    [ Interactive Map Integration Area ]
+                </div>
+                <iframe width="100%" height="100%" frameborder="0" scrolling="no" marginheight="0" marginwidth="0" src="https://www.openstreetmap.org/export/embed.html?bbox=-0.1275,51.5072,-0.1275,51.5072&amp;layer=mapnik&amp;marker=51.5072,-0.1275" style="border: 0;"></iframe>
+                <button class="fullscreen-btn" style="position: absolute; top: 10px; right: 10px; z-index: 1000; padding: 5px 10px; background: white; border: 1px solid #ccc; cursor: pointer; font-weight: bold; border-radius: 5px;">⛶ Full Screen</button>
+            </div>
+
+            <div class="section-title">Bus Fleet Status</div>
+            <div class="data-card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Bus No</th>
+                            <th>Driver Name</th>
+                            <th>Route</th>
+                            <th>Departure</th>
+                            <th>Arrival</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td id="admin-bus-01">BUS-01</td>
+                            <td>John Doe</td>
+                            <td>Route A (North)</td>
+                            <td>07:30 AM</td>
+                            <td>08:15 AM</td>
+                            <td><span class="status-badge status-active">On Route</span></td>
+                        </tr>
+                        <tr>
+                            <td>BUS-02</td>
+                            <td>Jane Smith</td>
+                            <td>Route B (South)</td>
+                            <td>07:45 AM</td>
+                            <td>08:30 AM</td>
+                            <td><span class="status-badge status-inactive">Arrived</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="section-title">Student Database Overview</div>
+            <div class="data-card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID No</th>
+                            <th>Student Name</th>
+                            <th>Class</th>
+                            <th>Bus No</th>
+                            <th>Contact</th>
+                            <th>Address</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>ST-001</td>
+                            <td>Student Name 1</td>
+                            <td>10-A</td>
+                            <td>BUS-01</td>
+                            <td>123-456-7890</td>
+                            <td>123 Main St</td>
+                        </tr>
+                        <tr>
+                            <td>ST-002</td>
+                            <td>Student Name 2</td>
+                            <td>8-B</td>
+                            <td>BUS-01</td>
+                            <td>987-654-3210</td>
+                            <td>456 Oak Ave</td>
+                        </tr>
+                        <tr>
+                            <td>ST-003</td>
+                            <td>Student Name 3</td>
+                            <td>5-C</td>
+                            <td>BUS-02</td>
+                            <td>555-123-4567</td>
+                            <td>789 Pine Ln</td>
+                        </tr>
+                        <tr>
+                            <td>ST-004</td>
+                            <td>Student Name 4</td>
+                            <td>12-A</td>
+                            <td>BUS-02</td>
+                            <td>444-987-6543</td>
+                            <td>321 Elm St</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div style="text-align: center; margin-top: 15px;">
+                    <button class="btn">View All Students</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Manage Drivers Modal -->
+    <div id="driversModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('driversModal')">&times;</span>
+            <div class="modal-header"><h2>Manage Drivers</h2></div>
+            
+            <!-- Add Driver Form -->
+            <div class="form-grid">
+                <input type="text" id="d-username" placeholder="Username (Login ID)">
+                <input type="password" id="d-password" placeholder="Password">
+                <input type="text" id="d-realname" placeholder="Full Name">
+                <input type="text" id="d-busno" placeholder="Allocated Bus No (e.g., BUS-01)">
+                <input type="text" id="d-phone" placeholder="Phone Number">
+                <button class="btn" onclick="addDriver()">+ Add Driver</button>
+            </div>
+
+            <!-- Drivers List -->
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Username</th>
+                        <th>Bus No</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="drivers-list-body">
+                    <!-- Populated by JS -->
+                </tbody>
+            </table>
+
+            <!-- Profile View Section -->
+            <div id="driver-profile-view" class="profile-view">
+                <h3>Driver Profile Details</h3>
+                <div class="profile-grid" id="driver-details-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Manage Students Modal -->
+    <div id="studentsModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('studentsModal')">&times;</span>
+            <div class="modal-header"><h2>Manage Students</h2></div>
+            
+            <!-- Add Student Form -->
+            <div class="form-grid">
+                <input type="text" id="s-username" placeholder="Username (Login ID)">
+                <input type="password" id="s-password" placeholder="Password">
+                <input type="text" id="s-realname" placeholder="Student Name">
+                <input type="text" id="s-class" placeholder="Class">
+                <input type="text" id="s-busno" placeholder="Bus No">
+                <button class="btn" onclick="addStudent()">+ Add Student</button>
+            </div>
+
+            <!-- Students List -->
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Class</th>
+                        <th>Bus No</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="students-list-body">
+                    <!-- Populated by JS -->
+                </tbody>
+            </table>
+
+            <!-- Profile View Section -->
+            <div id="student-profile-view" class="profile-view">
+                <h3>Student Profile Details</h3>
+                <div class="profile-grid" id="student-details-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reports Modal -->
+    <div id="reportsModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('reportsModal')">&times;</span>
+            <div class="modal-header"><h2>Driver Analytics & Reports</h2></div>
+            
+            <select id="report-driver-select" class="report-select" onchange="generateReport()">
+                <option value="">Select a Driver to View Report</option>
+            </select>
+
+            <div id="report-content">
+                <p style="text-align: center; color: #666;">Select a driver above to see route consistency and behavior analytics.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bus Reports Modal -->
+    <div id="busReportsModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('busReportsModal')">&times;</span>
+            <div class="modal-header"><h2>Bus Condition Reports</h2></div>
+            <p style="color: #666; margin-bottom: 20px;">Issues reported by drivers regarding bus condition.</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Bus No</th>
+                        <th>Driver</th>
+                        <th>Issue Reported</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="bus-reports-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // --- School Logo Logic ---
+        function applySchoolLogo() {
+            const logoUrl = localStorage.getItem('schoolLogo');
+            if (logoUrl) {
+                const logoElement = document.getElementById('admin-school-logo');
+                if (logoElement) {
+                    logoElement.style.backgroundImage = `url(${logoUrl})`;
+                    logoElement.style.backgroundSize = 'cover';
+                    logoElement.style.backgroundPosition = 'center';
+                    logoElement.textContent = ''; // Remove text
+                }
+            }
+        }
+
+        document.getElementById('logo-upload').addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file && file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const imageDataUrl = e.target.result;
+                    localStorage.setItem('schoolLogo', imageDataUrl);
+                    applySchoolLogo();
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Check if Driver has updated the Bus Number
+        const updatedBusNo = localStorage.getItem('updated_bus_no');
+        if(updatedBusNo) {
+            document.getElementById('admin-bus-01').innerText = updatedBusNo;
+        }
+
+        // Modal Logic
+        const driversModal = document.getElementById('driversModal');
+        const studentsModal = document.getElementById('studentsModal');
+        const reportsModal = document.getElementById('reportsModal');
+        const busReportsModal = document.getElementById('busReportsModal');
+
+        // Apply logo on page load
+        applySchoolLogo();
+
+        document.getElementById('btn-manage-drivers').addEventListener('click', () => {
+            driversModal.style.display = 'block';
+            renderDrivers();
+        });
+
+        document.getElementById('btn-manage-students').addEventListener('click', () => {
+            studentsModal.style.display = 'block';
+            renderStudents();
+        });
+
+        document.getElementById('btn-reports').addEventListener('click', () => {
+            reportsModal.style.display = 'block';
+            loadReportDrivers();
+        });
+
+        document.getElementById('btn-bus-reports').addEventListener('click', () => {
+            busReportsModal.style.display = 'block';
+            renderBusReports();
+        });
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+            document.querySelectorAll('.profile-view').forEach(el => el.style.display = 'none');
+        }
+
+        // Data Helpers
+        function getData() {
+            return {
+                users: JSON.parse(localStorage.getItem('users')) || [],
+                profiles: JSON.parse(localStorage.getItem('profiles')) || {}
+            };
+        }
+
+        function saveData(users, profiles) {
+            localStorage.setItem('users', JSON.stringify(users));
+            localStorage.setItem('profiles', JSON.stringify(profiles));
+        }
+
+        // --- Driver Management ---
+        function renderDrivers() {
+            const { users, profiles } = getData();
+            const tbody = document.getElementById('drivers-list-body');
+            tbody.innerHTML = '';
+
+            users.filter(u => u.role === 'driver').forEach(u => {
+                const p = profiles[u.username] || {};
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${p.name || u.username}</td>
+                    <td>${u.username}</td>
+                    <td>${p.busNo || '-'}</td>
+                    <td>
+                        <button class="action-btn btn-view" onclick="viewProfile('${u.username}', 'driver')">View</button>
+                        <button class="action-btn btn-delete" onclick="deleteUser('${u.username}')">Remove</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function addDriver() {
+            const username = document.getElementById('d-username').value;
+            const password = document.getElementById('d-password').value;
+            const name = document.getElementById('d-realname').value;
+            const busNo = document.getElementById('d-busno').value;
+            const phone = document.getElementById('d-phone').value;
+
+            if(!username || !password) { alert('Username and Password required'); return; }
+
+            const { users, profiles } = getData();
+            if(users.find(u => u.username === username)) { alert('Username exists'); return; }
+
+            users.push({ username, password, role: 'driver' });
+            profiles[username] = { name, busNo, phone, role: 'driver' };
+            
+            saveData(users, profiles);
+            renderDrivers();
+            alert('Driver Added!');
+            // Clear inputs
+            document.getElementById('d-username').value = '';
+            document.getElementById('d-password').value = '';
+        }
+
+        // --- Student Management ---
+        function renderStudents() {
+            const { users, profiles } = getData();
+            const tbody = document.getElementById('students-list-body');
+            tbody.innerHTML = '';
+
+            users.filter(u => u.role === 'student').forEach(u => {
+                const p = profiles[u.username] || {};
+                // Handle nested students array if present (from parent panel logic), or flat profile
+                const displayName = p.students ? (p.students[0]?.name || p.name) : (p.name || u.username);
+                const displayClass = p.students ? (p.students[0]?.class || p.class) : (p.class || '-');
+                const displayBus = p.students ? (p.students[0]?.busNo || p.busNo) : (p.busNo || '-');
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${displayName}</td>
+                    <td>${displayClass}</td>
+                    <td>${displayBus}</td>
+                    <td>
+                        <button class="action-btn btn-view" onclick="viewProfile('${u.username}', 'student')">View</button>
+                        <button class="action-btn btn-delete" onclick="deleteUser('${u.username}')">Remove</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function addStudent() {
+            const username = document.getElementById('s-username').value;
+            const password = document.getElementById('s-password').value;
+            const name = document.getElementById('s-realname').value;
+            const sClass = document.getElementById('s-class').value;
+            const busNo = document.getElementById('s-busno').value;
+
+            if(!username || !password) { alert('Username and Password required'); return; }
+
+            const { users, profiles } = getData();
+            if(users.find(u => u.username === username)) { alert('Username exists'); return; }
+
+            users.push({ username, password, role: 'student' });
+            // Initialize with flat structure compatible with parent panel
+            profiles[username] = { name, class: sClass, busNo, role: 'student' };
+            
+            saveData(users, profiles);
+            renderStudents();
+            alert('Student Added!');
+             // Clear inputs
+             document.getElementById('s-username').value = '';
+             document.getElementById('s-password').value = '';
+        }
+
+        // --- Shared Actions ---
+        function deleteUser(username) {
+            if(!confirm('Are you sure you want to remove this user?')) return;
+            
+            let { users, profiles } = getData();
+            users = users.filter(u => u.username !== username);
+            delete profiles[username];
+            
+            saveData(users, profiles);
+            // Refresh both lists
+            if(document.getElementById('driversModal').style.display === 'block') renderDrivers();
+            if(document.getElementById('studentsModal').style.display === 'block') renderStudents();
+        }
+
+        function viewProfile(username, type) {
+            const { profiles } = getData();
+            const profile = profiles[username];
+            let content = '';
+            
+            if(profile) {
+                for (const [key, value] of Object.entries(profile)) {
+                    if(typeof value !== 'object') {
+                        content += `<div><strong>${key.toUpperCase()}:</strong> ${value}</div>`;
+                    }
+                }
+                // Handle students array if exists
+                if(profile.students) {
+                    content += `<div style="grid-column: span 2; margin-top:10px;"><strong>Linked Students:</strong> ${profile.students.length}</div>`;
+                }
+            } else {
+                content = '<div>No profile data found.</div>';
+            }
+
+            if(type === 'driver') {
+                document.getElementById('driver-details-content').innerHTML = content;
+                document.getElementById('driver-profile-view').style.display = 'block';
+            } else {
+                document.getElementById('student-details-content').innerHTML = content;
+                document.getElementById('student-profile-view').style.display = 'block';
+            }
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target == driversModal) closeModal('driversModal');
+            if (event.target == studentsModal) closeModal('studentsModal');
+            if (event.target == reportsModal) closeModal('reportsModal');
+            if (event.target == busReportsModal) closeModal('busReportsModal');
+        }
+
+        // --- Reports Logic ---
+        function loadReportDrivers() {
+            const { users, profiles } = getData();
+            const select = document.getElementById('report-driver-select');
+            select.innerHTML = '<option value="">Select a Driver</option>';
+            
+            users.filter(u => u.role === 'driver').forEach(u => {
+                const p = profiles[u.username] || {};
+                const option = document.createElement('option');
+                option.value = u.username;
+                option.text = `${p.name || u.username} (${p.busNo || 'No Bus'})`;
+                select.appendChild(option);
+            });
+        }
+
+        function generateReport() {
+            const username = document.getElementById('report-driver-select').value;
+            const container = document.getElementById('report-content');
+            
+            if(!username) {
+                container.innerHTML = '<p style="text-align: center; color: #666;">Select a driver above to see route consistency and behavior analytics.</p>';
+                return;
+            }
+
+            // Simulate Data (Randomized for demo purposes)
+            const routeAdherence = Math.floor(Math.random() * (100 - 85) + 85); // 85-100%
+            const deviations = Math.floor(Math.random() * 4);
+            const behaviorScores = Array.from({length: 4}, () => Math.floor(Math.random() * (100 - 70) + 70)); // 4 weeks
+            
+            let chartHTML = '';
+            behaviorScores.forEach((score, i) => {
+                chartHTML += `
+                    <div class="chart-bar" style="height: ${score}%;" title="Week ${i+1}: ${score}/100">
+                        <span>W${i+1}</span>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = `
+                <div class="report-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                    <div class="report-card">
+                        <h3>Route Consistency (Monthly)</h3>
+                        <p><strong>Primary Route:</strong> Route A (North)</p>
+                        <p><strong>Adherence Rate:</strong> ${routeAdherence}%</p>
+                        <p><strong>Path Deviations:</strong> ${deviations} detected</p>
+                        <div style="background: #e9ecef; height: 10px; border-radius: 5px; margin-top: 10px;">
+                            <div style="background: ${routeAdherence > 90 ? '#28a745' : '#ffc107'}; width: ${routeAdherence}%; height: 100%; border-radius: 5px;"></div>
+                        </div>
+                        <p style="font-size: 0.8rem; color: #666; margin-top: 10px;">${deviations === 0 ? 'Driver consistently follows the optimized path.' : 'Minor deviations detected due to traffic or detours.'}</p>
+                    </div>
+                    
+                    <div class="report-card">
+                        <h3>Driver Behavior Analysis</h3>
+                        <p>Safety Score (Speed, Braking, Turns)</p>
+                        <div class="chart-box">
+                            ${chartHTML}
+                        </div>
+                        <p style="text-align: center; font-size: 0.8rem; margin-top: 30px;">Weekly Performance (Score / 100)</p>
+                    </div>
+                </div>
+
+                <div class="report-card">
+                    <h3>Monthly Overview</h3>
+                    <p>Driver has completed <strong>22</strong> trips this month. Average trip time is <strong>45 mins</strong>.</p>
+                    <p><strong>Status:</strong> <span class="status-badge status-active">Excellent</span></p>
+                </div>
+            `;
+        }
+
+        // --- Bus Reports Logic ---
+        function renderBusReports() {
+            const tbody = document.getElementById('bus-reports-body');
+            tbody.innerHTML = '';
+            
+            // Simulated Data for Bus Condition Reports
+            const reports = [
+                { bus: 'BUS-01', driver: 'Otto Mann', issue: 'Brake light malfunction', date: '2023-10-25', status: 'Pending' },
+                { bus: 'BUS-02', driver: 'Jane Smith', issue: 'Low tire pressure (Rear Left)', date: '2023-10-24', status: 'Resolved' },
+                { bus: 'BUS-01', driver: 'Otto Mann', issue: 'Engine overheating warning', date: '2023-10-20', status: 'Resolved' },
+                { bus: 'BUS-03', driver: 'Mike Lowrey', issue: 'AC not cooling efficiently', date: '2023-10-26', status: 'Pending' }
+            ];
+
+            reports.forEach(r => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${r.bus}</td>
+                    <td>${r.driver}</td>
+                    <td>${r.issue}</td>
+                    <td>${r.date}</td>
+                    <td><span class="status-badge ${r.status === 'Resolved' ? 'status-active' : 'status-inactive'}">${r.status}</span></td>
+                    <td>${r.status === 'Pending' ? '<button class="action-btn btn-view" onclick="alert(\'Maintenance Team Notified!\')">Resolve</button>' : '-'}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+    </script>
+    <script src="data.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
